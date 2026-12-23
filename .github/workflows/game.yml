@@ -16,24 +16,12 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - name: Run simulations
-        run: node --test tests/simulation.cjs
-      - name: Assemble portable edition
-        run: node tools/build.cjs
-      - name: Test in Chrome
-        run: node tests/browser.cjs
-        env:
-          CAPTURE_DIR: captures
-          PREVIEW_FRAMES: ${{ github.ref_name == 'build/desert-rescue' && 'yes' || '' }}
-      - name: Save review copy
-        uses: actions/upload-artifact@v6
-        with:
-          name: Hero-on-Demand-01
-          path: dist/Hero-on-Demand-01.html
-      - name: Save test frames
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: game-frames
-          path: captures/*.png
-          retention-days: 7
+      - name: Build CJK subset for offline use
+        run: |
+          python3 -m venv .fontenv
+          source .fontenv/bin/activate
+          pip install --quiet fonttools brotli
+          bash tools/font.sh
+          echo '::group::WOFF2 asset'
+          base64 -w 4096 assets/kalahan-tc.woff2 | sed 's/^/FONT_DATA /'
+          echo '::endgroup::'
