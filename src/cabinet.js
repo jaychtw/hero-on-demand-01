@@ -182,16 +182,22 @@ class Cabinet {
     this.button('sound',this.tr('Toggle sound','切換聲音'),1159,12,70,59,'small','sound');
     if(g.chain>0&&g.combo>1)pixel(c,'X'+min(5,g.combo),1056,29,5,4,'#ff8a49');
     c.fillStyle='#030306';c.fillRect(0,686,1344,70);
-    for(let i=0;i<min(g.lives,3);i++)c.drawImage(this.img.cast,135,0,458,463,22+i*61,692,65,64);
-    if(g.lives>3)pixel(c,'X'+g.lives,241,711,4,3);
+    const compact=this.touch&&window.innerWidth>window.innerHeight;
+    if(compact){
+      if(g.lives>0)c.drawImage(this.img.cast,135,0,458,463,322,691,65,65);
+      pixel(c,'X'+g.lives,428,710,3,3);
+    }else{
+      for(let i=0;i<min(g.lives,3);i++)c.drawImage(this.img.cast,135,0,458,463,22+i*61,692,65,64);
+      if(g.lives>3)pixel(c,'X'+g.lives,241,711,4,3);
+    }
     for(let i=0;i<5;i++){
       const x=487+i*76,got=g.powers[i];
       bevel(c,x,692,64,58,6,got?'#38201a':'#1d1d21',got?'#ffcf59':'#6f6d70',4);
       c.save();c.globalAlpha=got?1:.2;Relics.icon(c,i,x+32,720,46,g.time);c.restore();
       if(i===4&&got){c.fillStyle='#d193ff';c.fillRect(x,749,64*got/8,5)}
     }
-    pixel(c,'ROUND-'+pad(g.round),1174,695,5,3,'#ffe47a');
-    pixel(c,'KALAHAN',1174,726,4,3,IVORY);
+    pixel(c,(compact?'R-':'ROUND-')+pad(g.round),compact?933:1174,695,compact?4:5,3,'#ffe47a');
+    pixel(c,'KALAHAN',compact?933:1174,726,compact?3:4,3,IVORY);
     if(g.arena&&!g.boss.dead){
       const name=g.round===5?this.tr('WARLOCK','術士'):this.tr('CALDERA COLOSSUS','熔岩巨像');
       bevel(c,335,98,674,57,10,'#100d18e8','#b97139',2);print(c,name,672,116,21,IVORY);

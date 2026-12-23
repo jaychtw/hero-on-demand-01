@@ -158,7 +158,7 @@ async function main() {
       Run.prototype.step=function(...args){
         const result=tick.apply(this,args);
         if(this.disc)qa.threw=true;
-        qa.moved=this.hero.x>330;
+        qa.moved=this.hero.x>420;
         return result;
       };
     })()`);
