@@ -72,6 +72,13 @@ async function main() {
     const key = (code,key,windowsVirtualKeyCode,down=true) =>
       send('Input.dispatchKeyEvent',{type:down?'keyDown':'keyUp',code,key,windowsVirtualKeyCode});
     async function capture(name) {
+      if (process.env.PREVIEW_FRAMES) {
+        const {width,height}=await read('({width:innerWidth,height:innerHeight})');
+        const preview=await send('Page.captureScreenshot',{format:'jpeg',quality:78,clip:{x:0,y:0,width,height,scale:Math.min(1,864/width)}});
+        console.log('::group::Visual check '+name);
+        for (const part of preview.data.match(/.{1,4096}/g)) console.log('FRAME_'+name+' '+part);
+        console.log('::endgroup::');
+      }
       if (!dir) return;
       const {data} = await send('Page.captureScreenshot',{format:'png'});
       fs.writeFileSync(join(dir,name+'.png'),Buffer.from(data,'base64'));
@@ -88,6 +95,15 @@ async function main() {
     await button('skip');
     await wait(350);
     await capture('story');
+    async function tapButton(name){
+      const pos=await button(name);
+      for(const type of ['mousePressed','mouseReleased']) await send('Input.dispatchMouseEvent',{type,...pos,button:'left',clickCount:1});
+      await wait(140);
+    }
+    for(let i=0;i<6;i++) await tapButton('next');
+    await wait(3700);
+    await button('next');
+    await capture('priest');
     await key('Escape','Escape',27); await key('Escape','Escape',27,false);
     await button('pause');
     await until('running Web Audio context',()=>audio);
@@ -114,8 +130,42 @@ async function main() {
     await capture('jump');
     await key('Space',' ',32,false); await key('KeyD','d',68,false); await key('KeyX','x',88,false);
     await button('pause');
+    await key('Escape','Escape',27); await key('Escape','Escape',27,false);
+    await button('resume');
+    await tapButton('lang');
+    assert.equal(await read('document.documentElement.lang'),'zh-Hant');
+    await tapButton('help');
+    await capture('help');
+    await tapButton('back');
+    await tapButton('quit');
+    await tapButton('menu');
+    await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+    await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});
+    await send('Page.reload');
+    await button('start');
+    await tapButton('start');
+    await tapButton('skip');
+    await button('pause');
+    await until('phone pad',()=>read("document.querySelector('#attack').getBoundingClientRect().width>20"));
+    const positions=await read(`['right','attack'].map((key,id)=>{
+       const r=document.querySelector('[data-key="'+key+'"]').getBoundingClientRect();
+       return {x:r.x+r.width/2,y:r.y+r.height/2,id:id+1};
+    })`);
+    await read(`(() => {
+      const tick=Run.prototype.step, qa=window.__qa={};
+      Run.prototype.step=function(...args){
+        const result=tick.apply(this,args);
+        if(this.disc)qa.threw=true;
+        qa.moved=this.hero.x>330;
+        return result;
+      };
+    })()`);
+    await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:positions});
+    await until('touch input',()=>read('__qa.moved && __qa.threw'));
+    await capture('phone');
+    await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     assert.deepEqual(errors,[]);
-    console.log('OK: title, story, keyboard gameplay and Web Audio');
+    console.log('OK: title, story, keyboard, Web Audio, pause, language, help, touch play');
   } finally {
     ws?.close();
     child.kill();
