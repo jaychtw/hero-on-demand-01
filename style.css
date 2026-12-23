@@ -10,6 +10,14 @@ button{touch-action:none;cursor:pointer;color:inherit;font:inherit;padding:0;pos
 button:focus-visible{outline:3px dashed #fff;outline-offset:2px}
 #pad{display:none;position:absolute;pointer-events:none;inset:0;--size:clamp(116px,min(27vw,45vh),206px)}
 .playing.touch #pad{display:block}
+@media(orientation:landscape){
+ .playing.touch #pad{--size:clamp(110px,min(24vw,39vh),184px);left:calc((100% - 100vw)/2 + env(safe-area-inset-left));right:calc((100% - 100vw)/2 + env(safe-area-inset-right))}
+ .playing.touch #stick{bottom:2%;left:1.4%;background:#100f227d}
+ .playing.touch #pad>button{right:1.6%;bottom:19%;opacity:.84}
+ .playing.touch #pad #jump{right:calc(2.5% + var(--size)*.54);bottom:3%;opacity:.84}
+ .playing.touch #pad button.pressed{background:#f0b033a8}
+}
+
 #stick,#pad>button{position:absolute;pointer-events:auto}
 #stick{bottom:4%;left:2%;width:var(--size);height:var(--size);border-radius:50%;background:#100f22aa;box-shadow:inset 0 0 0 2px #edcd9480}
 #pad button{width:38%;height:34%;color:#fff4cd;font-weight:900;font-size:calc(var(--size)*.145);line-height:1;text-shadow:0 2px #23191b}

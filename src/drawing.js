@@ -21,7 +21,7 @@ function pixel(c,s,x,y,w,h,color='#fff',align='center'){
   }
 }
 function font(c,size,bold=700,family='Arial'){
-  c.font=bold+' '+size+'px '+family+', "PingFang TC", "Microsoft JhengHei", sans-serif';c.textBaseline='middle';
+  c.font=bold+' '+size+'px '+family+', "PingFang TC", "Microsoft JhengHei", KalahanTC, sans-serif';c.textBaseline='middle';
 }
 function print(c,text,x,y,size,color='#fff',align='center',weight=700,width=1344,family){
   font(c,size,weight,family);c.textAlign=align;c.fillStyle=color;c.fillText(text,x,y,width);
@@ -163,7 +163,7 @@ function world(c,img,g,lang,still=false){
     c.beginPath();c.moveTo(d.ax,d.ay);c.lineTo(d.x,d.y);
     c.strokeStyle='#260d0a';c.lineWidth=5;c.stroke();c.strokeStyle='#ffca78';c.lineWidth=2;c.stroke();
     c.save();c.setLineDash([3,5]);c.strokeStyle='#fffcdd';c.lineWidth=2;c.stroke();c.restore();
-    Relics.disc(c,d.x,d.y,d.r*1.17,t*29,d.dir);
+    Relics.disc(c,d.x,d.y,d.r*1.23,t*29,d.dir);
   }
   for(let f of g.fx){
     c.save();c.globalAlpha=min(1,f.life*4);

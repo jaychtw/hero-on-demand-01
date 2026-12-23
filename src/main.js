@@ -89,6 +89,12 @@ async function launch(){
       const img=new Image();img.src='assets/'+name;
       await img.decode();images[key]=img;loading.querySelector('progress').value++;
     }));
+    const dim=images.dimCast=document.createElement('canvas');
+    dim.width=images.cast.width;dim.height=images.cast.height;
+    const ink=dim.getContext('2d');
+    ink.drawImage(images.cast,0,0);ink.globalCompositeOperation='source-atop';
+    ink.fillStyle='#0a07194f';ink.fillRect(0,0,dim.width,dim.height);
+    if(document.fonts)await document.fonts.load('650 24px KalahanTC','繁中').catch(()=>{});
     if(typeof prepareFoes==='function')images.foes=prepareFoes(images.foes);
     const app=new Cabinet(el('world').getContext('2d',{alpha:false}),el('ui').getContext('2d'),images,el('speech'),el('buttons'));
     const poll=bindControls(app);

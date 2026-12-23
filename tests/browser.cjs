@@ -86,7 +86,8 @@ async function main() {
 
     for (const domain of ['Page','Runtime','Network','WebAudio']) await send(domain+'.enable');
     await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
-    await send('Page.navigate',{url:pathToFileURL(join(__dirname,'..','index.html')).href});
+    const target = process.env.PORTABLE ? 'dist/Hero-on-Demand-01.html' : 'index.html';
+    await send('Page.navigate',{url:pathToFileURL(join(__dirname,'..',target)).href});
     const start = await button('start');
     assert.ok(await read("['world','ui'].every(id=>document.getElementById(id)?.width>0)"));
     await capture('title');
@@ -135,6 +136,7 @@ async function main() {
     await tapButton('lang');
     assert.equal(await read('document.documentElement.lang'),'zh-Hant');
     await tapButton('help');
+    assert.ok(await read(`document.fonts.check('650 24px KalahanTC','繁中')`));
     await capture('help');
     await tapButton('back');
     await tapButton('quit');

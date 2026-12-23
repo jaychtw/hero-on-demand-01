@@ -2,7 +2,7 @@
 // Combat and scoring deliberately run independently of the rendering layer.
 const clamp=(x,l,h)=>Math.max(l,Math.min(h,x)), mix=(a,b,t)=>a+(b-a)*t;
 const {sin,cos,abs,sign,hypot,min,max,PI}=Math;
-const STEP=1/120, V=480, G=2090, JUMP=948, SCALE=.65;
+const STEP=1/120, V=480, G=2090, JUMP=948, SCALE=.705;
 const floorAt=(level,x)=>level.shelves.find(([a,b])=>x>=a&&x<=b);
 const near=(x,y,w,h,e)=>abs(x-e.x)<(w+e.w)*.5 && y>e.y-e.h && y-h<e.y;
 const fx=name=>Sound.fx(name);
@@ -21,7 +21,7 @@ class Run {
     this.state='run'; this.hitStop=0; this.shake=0; this.flash=0; this.fade=0;
     this.combo=0; this.chain=0; this.banner=2.15; this.toast=null;
     this.boss=null; this.arena=false; this.victory=0; this.wraith=null;
-    this.powers[4]=0; this.respawnAt={x:256,y:level.shelves[0][2]};
+    this.powers[4]=0; this.respawnAt={x:308,y:level.shelves[0][2]};
     this.hero={}; this.spawn(true);
     for(let [x,type] of level.spawns){
       const floor=floorAt(level,x);

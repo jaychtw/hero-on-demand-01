@@ -225,7 +225,7 @@ class Cabinet {
         }
         if(a>.47){
           b.save();b.globalAlpha=min(1,(a-.47)*5);
-          paintK(b,this.img,u===1?'idle':'run'+(1+Math.floor(6*u)%4),91+u*165,566,1,.52+u*.13);
+          paintK(b,this.img,u===1?'idle':'run'+(1+Math.floor(6*u)%4),91+u*217,566,1,.52+u*.13);
           b.restore();
         }
         this.button('skip',this.tr('SKIP  »','略過  »'),1164,18,150,55,'small');
@@ -265,12 +265,11 @@ class Cabinet {
     this.speak(SPEAKERS[who][this.lang]+' — '+txt);
     const off=reduced?0:88*(1-clamp((this.age-(gate?1.38:0))/.28,0,1))**2;
     if(!end){
-      c.save();c.globalAlpha=right ? .72 : 1;
-      c.drawImage(this.img.cast,0,0,764,1024,-off,gate?98:66,484,650);
+      c.save();
+      c.drawImage(right?this.img.dimCast:this.img.cast,0,0,764,1024,-off,gate?98:66,484,650);
       if(!gate)glow(c,193-off,517,54,'#5aeeffaf');
       if(gate){
-        c.globalAlpha=right?1:.71;
-        c.drawImage(this.img.cast,778,0,758,1024,852+off,72,492,677);
+        c.drawImage(right?this.img.cast:this.img.dimCast,778,0,758,1024,852+off,72,492,677);
       }
       c.restore();
     }

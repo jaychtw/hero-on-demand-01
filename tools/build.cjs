@@ -8,6 +8,7 @@ const embed = name => {
   return 'data:image/'+path.extname(name).slice(1)+';base64,'+data.toString('base64');
 };
 const html=read('index.html')
+ .replace('<link rel="stylesheet" href="assets/kalahan-tc.css">',()=>'<style>/*'+read('assets/NotoSansTC-OFL.txt')+'*/'+read('assets/kalahan-tc.css')+'</style>')
  .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+read('style.css')+'</style>')
  .replace(/<script src="([^"]+)"><\/script>/g,(_,file)=>{
     let s=read(file);

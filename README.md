@@ -8,7 +8,7 @@ An original JollyChubby Studio arcade game. A kitchen spoon opens an interplanet
 
 ## Play
 
-Download and extract the repository ZIP. Open `index.html` in a modern browser. Keep the `src` and `assets` folders beside it. No server, package install or account is required. Sound starts on input. Use the language button for 繁體中文.
+Download and extract the repository ZIP. Open `index.html` in a modern browser. Keep the `src` and `assets` folders beside it. No server, package install or account is required. Sound starts on input. Use the language button for 繁體中文. The latest successful [Game checks](https://github.com/jaychtw/hero-on-demand-01/actions/workflows/game.yml) run on main also offers a single-file offline edition under Artifacts.
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Casual starts with six lives and unlimited continues. The 1986 rules give three 
 
 ## Development
 
-This is an unbundled static game with a fixed 120 Hz simulation, two Canvas 2D layers, native buttons, original Web Audio music and sound effects. English and Traditional Chinese are built in. The scripts load in the order listed in `index.html`.
+This is an unbundled static game with a fixed 120 Hz simulation, two Canvas 2D layers, native buttons, original Web Audio music and sound effects. English and Traditional Chinese are built in. The licensed Noto Sans TC subset is embedded in CSS for offline use. See `assets/NotoSansTC-OFL.txt`. Run `bash tools/font.sh` with FontTools and Brotli installed to update the glyph set after changing Chinese dialogue. The scripts load in the order listed in `index.html`.
 
 - Run `node --test tests/simulation.cjs` to play through both campaigns with simulated controls and verify specific game mechanics.
 - Run `node tests/browser.cjs` with Node 22+ and Chrome installed. Set `CAPTURE_DIR=captures` to keep review frames.
