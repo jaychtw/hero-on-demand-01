@@ -15,7 +15,7 @@ class Run {
   load(n){
     const level=this.level=ROUNDS[n-1]; this.round=n;
     this.time=0; this.left=level.seconds+(this.arcade?0:20); this.cam=0;
-    this.viewY=level.shelves[0][2]-480; this.end=level.shelves.at(-1)[1]-194;
+    this.viewY=level.shelves[0][2]-480; this.end=level.shelves[level.shelves.length-1][1]-194;
     this.foes=[]; this.shots=[]; this.loot=[]; this.fx=[]; this.disc=null;
     this.stones=level.stones.map(([x,id])=>({x,id,y:floorAt(level,x)[2],w:72,h:108}));
     this.state='run'; this.hitStop=0; this.shake=0; this.flash=0; this.fade=0;

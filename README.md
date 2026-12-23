@@ -8,7 +8,9 @@ An original JollyChubby Studio arcade game. A kitchen spoon opens an interplanet
 
 ## Play
 
-Download and extract the repository ZIP. Open `index.html` in a modern browser. Keep the `src` and `assets` folders beside it. No server, package install or account is required. Sound starts on input. Use the language button for 繁體中文. The latest successful [Game checks](https://github.com/jaychtw/hero-on-demand-01/actions/workflows/game.yml) run on main also offers a single-file offline edition under Artifacts.
+For a single-file download, save **Hero-on-Demand-01.html**, then open it in Safari, Chrome or Firefox. A preview pane may block gameplay.
+
+For the source version, download and extract the repository ZIP. Open `index.html` in a modern browser. Keep the `src` and `assets` folders beside it. No server, package install or account is required. Sound starts on input. Use the language button for 繁體中文. The latest successful [Game checks](https://github.com/jaychtw/hero-on-demand-01/actions/workflows/game.yml) run on main offers two artifacts. **Hero-on-Demand-01** contains the playable HTML. **game-frames** contains screenshots only.
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
@@ -28,6 +30,8 @@ The disc grows during flight, spins, then cuts back to K’s wrist. Aim down in 
 Casual starts with six lives and unlimited continues. The 1986 rules give three lives, faster enemies, stronger bosses and no continues in the Citadel. Continuing under those rules resets the score. Each mode keeps its own high score on this device.
 
 ## Development
+
+The PNG masters remain in `assets`. The WebP files in `assets/compact` keep the game small without changing sprite positions. The portable build embeds all seven images, the Chinese font and the scripts.
 
 This is an unbundled static game with a fixed 120 Hz simulation, two Canvas 2D layers, native buttons, original Web Audio music and sound effects. English and Traditional Chinese are built in. The licensed Noto Sans TC subset is embedded in CSS for offline use. See `assets/NotoSansTC-OFL.txt`. Run `bash tools/font.sh` with FontTools and Brotli installed to update the glyph set after changing Chinese dialogue. The scripts load in the order listed in `index.html`.
 

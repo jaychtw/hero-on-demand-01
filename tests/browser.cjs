@@ -79,10 +79,24 @@ async function main() {
 
     for (const domain of ['Page','Runtime','Network','WebAudio']) await send(domain+'.enable');
     await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
-    const target = process.env.PORTABLE ? 'dist/Hero-on-Demand-01.html' : 'index.html';
-    await send('Page.navigate',{url:pathToFileURL(join(__dirname,'..',target)).href});
+    let target=join(__dirname,'..','index.html');
+    if(process.env.PORTABLE){
+      // Reproduce a download renamed by the browser, isolated from the source tree.
+      const isolated=fs.mkdtempSync(join(profile,'offline game '));
+      target=join(isolated,'Hero-on-Demand-01 (1).html');
+      fs.copyFileSync(join(__dirname,'..','dist','Hero-on-Demand-01.html'),target);
+      assert.deepEqual(fs.readdirSync(isolated),['Hero-on-Demand-01 (1).html']);
+      await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+      await send('Page.addScriptToEvaluateOnNewDocument',{source:
+        'HTMLImageElement.prototype.decode=undefined; Array.prototype.at=undefined; Element.prototype.replaceChildren=undefined;'});
+    }
+    await send('Page.navigate',{url:pathToFileURL(target).href});
     const start = await button('start');
     assert.ok(await read("['world','ui'].every(id=>document.getElementById(id)?.width>0)"));
+    if(process.env.PORTABLE){
+      assert.equal(await read('performance.getEntriesByType("resource").filter(e=>/^(file|https?):/.test(e.name)).length'),0);
+      console.log('Standalone HTML reached Start Game offline in an empty folder');
+    }
     await capture('title');
     for (const type of ['mousePressed','mouseReleased'])
       await send('Input.dispatchMouseEvent',{type,...start,button:'left',clickCount:1});

@@ -1,5 +1,5 @@
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const files={cover:'cover.png',cast:'cast.png',sky:'sky.webp',land:'land.png',k:'k.png',foes:'foes.png',end:'end.png'};
+const files={cover:'cover.webp',cast:'cast.webp',sky:'sky.webp',land:'land.webp',k:'k.webp',foes:'foes.webp',end:'end.webp'};
 const el=id=>document.getElementById(id);
 function bindControls(app){
   const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',
@@ -82,19 +82,48 @@ function bindControls(app){
     old=controls;
   };
 }
+// Use image load events so a missing or rejected Image.decode() cannot block startup.
+function loadArt(key,url){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    function failed(){
+      img.onload=img.onerror=null;
+      clearTimeout(timer);
+      const guidance=url.startsWith('data:')?
+        'Download the complete HTML and open it in Safari, Chrome or Firefox.':
+        'Keep the assets folder beside index.html and open the extracted game.';
+      reject(new Error('Cannot load '+key+' artwork. '+guidance));
+    }
+    const timer=setTimeout(failed,30000);
+    img.onload=()=>{
+      if(!img.naturalWidth)return failed();
+      clearTimeout(timer);
+      img.onload=img.onerror=null;
+      resolve(img);
+    };
+    img.onerror=failed;
+    img.src=url;
+  });
+}
 async function launch(){
   const images={},loading=el('loading');
   try{
+    const progress=loading.querySelector('progress');
+    if(!progress)return;
+    el('hint').textContent='Loading Kalahan…';
     await Promise.all(Object.entries(files).map(async([key,name])=>{
-      const img=new Image();img.src='assets/'+name;
-      await img.decode();images[key]=img;loading.querySelector('progress').value++;
+      images[key]=await loadArt(key,name.startsWith('data:')?name:'assets/'+(key==='sky'?'':'compact/')+name);
+      progress.value++;
     }));
     const dim=images.dimCast=document.createElement('canvas');
     dim.width=images.cast.width;dim.height=images.cast.height;
     const ink=dim.getContext('2d');
     ink.drawImage(images.cast,0,0);ink.globalCompositeOperation='source-atop';
     ink.fillStyle='#0a07194f';ink.fillRect(0,0,dim.width,dim.height);
-    if(document.fonts)await document.fonts.load('650 24px KalahanTC','繁中').catch(()=>{});
+    // Menu and game remain usable even when a font is blocked by the browser.
+    if(document.fonts && document.fonts.load){
+      document.fonts.load('650 24px KalahanTC','繁中').catch(()=>{});
+    }
     if(typeof prepareFoes==='function')images.foes=prepareFoes(images.foes);
     const app=new Cabinet(el('world').getContext('2d',{alpha:false}),el('ui').getContext('2d'),images,el('speech'),el('buttons'));
     const poll=bindControls(app);
@@ -108,7 +137,7 @@ async function launch(){
       }
       requestAnimationFrame(frame);
     }
-    app.paint();loading.remove();requestAnimationFrame(frame);
-  }catch(e){console.error(e);loading.textContent='Unable to load game assets. Open the complete extracted game folder and reload.'}
+    app.paint();window.gameReady?.();loading.remove();requestAnimationFrame(frame);
+  }catch(e){console.error(e);window.gameReady?.();loading.textContent=e.message||'Open the complete game in a recent browser.'}
 }
 launch();

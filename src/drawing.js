@@ -120,7 +120,7 @@ function terrain(c,img,g){
     c.drawImage(land,0,42,553,546,-118,l.shelves[0][2]-428,425,437);
   }
   if(g.end-g.cam<1960){
-    const y=l.shelves.at(-1)[2],last=g.round===5;
+    const y=l.shelves[l.shelves.length-1][2],last=g.round===5;
     c.drawImage(land,553,0,470,589,g.end-(last?414:207),y-(last?585:474),last?690:421,last?600:480);
     if(!g.boss){
       glow(c,g.end,y-106,135,'#ffb921af');

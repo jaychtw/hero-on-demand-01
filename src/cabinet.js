@@ -393,7 +393,8 @@ class Cabinet {
       el.addEventListener('focus',()=>this.selected=i);
       return el;
     });
-    this.buttons.replaceChildren(...nodes);
+    if(this.buttons.replaceChildren)this.buttons.replaceChildren(...nodes);
+    else {this.buttons.textContent='';this.buttons.append(...nodes)}
     if(active)nodes.find(el=>el.dataset.action===active)?.focus({preventScroll:true});
     document.body.classList.toggle('playing',this.screen==='run');
     document.body.classList.toggle('touch',this.touch);
