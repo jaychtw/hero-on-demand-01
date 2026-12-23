@@ -408,6 +408,9 @@ class Cabinet {
       const el=document.createElement('button');
       el.type='button';el.dataset.action=a.id;el.setAttribute('aria-label',a.label);
       Object.assign(el.style,{left:a.x/13.44+'%',top:a.y/7.56+'%',width:a.w/13.44+'%',height:a.h/7.56+'%'});
+      // A mouse click on the already keyboard-focused button can retain its ring.
+      // Let the browser focus it again as a pointer target on mousedown.
+      el.addEventListener('pointerdown',()=>{if(document.activeElement===el)el.blur()});
       el.addEventListener('click',()=>{if(el.isConnected)this.action(a.id)});
       el.addEventListener('pointerenter',()=>this.hover=a.id);
       el.addEventListener('pointerleave',()=>this.hover=null);
