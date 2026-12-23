@@ -114,7 +114,14 @@ function terrain(c,img,g){
     if(abs(x-g.cam-672)>962)continue;
     const h=floorAt(l,x)[2];
     if(type==='bones')c.drawImage(land,1025,130,511,461,x-219,h-369,438,388);
-    else c.drawImage(land,1026,129,510,462,x-187,h-330,385,346);
+    else {
+      // The arch and skeleton share one illustration. Mirror it inside the ruin's footprint.
+      c.save();
+      c.translate(x+198,h-330);
+      c.scale(-1,1);
+      c.drawImage(land,1025,130,511,461,0,0,385,346);
+      c.restore();
+    }
   }
   if(g.cam<570){
     c.drawImage(land,0,42,553,546,-118,l.shelves[0][2]-428,425,437);

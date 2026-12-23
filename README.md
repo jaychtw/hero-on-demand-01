@@ -15,7 +15,7 @@ For the source version, download and extract the repository ZIP. Open `index.htm
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
 | Run | Left / Right or A / D | D-pad or stick |
-| Jump, hold for height | W, ↑, Space, Z or K | A |
+| Jump, hold for height | Space, Z or K | A |
 | Throw, hold to repeat | X or J | X or B |
 | Climb or aim overhead | Up or W | Up |
 | Crouch or aim low | Down or S | Down |
@@ -25,7 +25,9 @@ For the source version, download and extract the repository ZIP. Open `index.htm
 
 Touch devices show a directional pad and separate jump and disc buttons. Landscape gives the largest view. Keyboard and touch work offline. Browser support for gamepads, fullscreen and saved high scores can vary for local files.
 
-The disc grows during flight, spins, then cuts back to K’s wrist. Aim down in the air to reach lower enemies. Break shrines to collect upgrades. Stomp heads to stun enemies, jump off fireballs or destroy them with a throw. At a rope, hold W or ↑ to climb to the ledge. Use Space, Z or K to jump off. The Eclipse Wraith arrives when the clock runs out.
+The disc grows during flight, spins, then cuts back to K’s wrist. Hold W or ↑ and throw to aim overhead while standing. With Zenith Sun, the disc travels straight up. Aim down in the air to reach lower enemies. Break shrines to collect upgrades. Stomp heads to stun enemies, jump off fireballs or destroy them with a throw. At a rope, hold W or ↑ to climb to the ledge. Use Space, Z or K to jump off. The Eclipse Wraith arrives when the clock runs out.
+
+On the title screen, Left and Right switch modes when Start Game or the mode selector is highlighted. On How to Play and the utility buttons, they move the selection.
 
 Casual starts with six lives and unlimited continues. Arcade Mode gives three lives, faster enemies, stronger bosses and no continues in the Citadel. Continuing under those rules resets the score. Each mode keeps its own high score on this device.
 

@@ -22,7 +22,6 @@ function bindControls(app){
       app.held[id]=name;
       app.keys[name]=true;
       if(name==='jump')app.jumpQueued=true;
-      if(name==='up')app.upQueued=true;
       if(name==='attack')app.fireQueued=true;
     }
   });

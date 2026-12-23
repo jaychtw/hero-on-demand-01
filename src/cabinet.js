@@ -53,7 +53,7 @@ class Cabinet {
     if(this.g.points>this.best[i]){this.best[i]=this.g.points;this.save(i?'arcade':'casual',this.best[i])}
   }
   clearInput(){
-    this.keys={};this.pointer={};this.jumpQueued=false;this.upQueued=false;this.fireQueued=false;
+    this.keys={};this.pointer={};this.jumpQueued=false;this.fireQueued=false;
     this.pad={};this.held={};
   }
   switchTo(screen){
@@ -120,9 +120,18 @@ class Cabinet {
       if(s==='gate'&&this.age<1.38&&!reduced){this.age=1.38;return}
       this.action(this.list[this.selected]?.id);return;
     }
-    if(s==='title'&&(key==='left'||key==='right')){this.action('mode');return}
     if(this.list.length){
+      const horizontal=key==='left'||key==='right';
+      if(s==='title'&&horizontal&&this.hover){
+        const index=this.list.findIndex(a=>a.id===this.hover);
+        if(index>=0)this.selected=index;
+      }
+      this.hover=null;
+      if(s==='title'&&horizontal&&['start','mode'].includes(this.list[this.selected]?.id)){
+        this.action('mode');return;
+      }
       this.selected=(this.selected+(key==='up'||key==='left'?-1:1)+this.list.length)%this.list.length;
+      if(this.buttons.contains(document.activeElement))this.buttons.children[this.selected]?.focus({preventScroll:true});
       fx('menu');
     }
   }
@@ -150,11 +159,12 @@ class Cabinet {
     }
     c.restore();
   }
+  soundLabel(){return this.muted?this.tr('Sound on','開啟聲音'):this.tr('Sound off','關閉聲音')}
   toolbar(y){
     const avail=document.fullscreenEnabled;
     let x=avail?1066:1146;
     this.button('lang',this.lang?'EN':'繁中',x,y,86,58,'small');
-    this.button('sound',this.muted?this.tr('Sound on','開啟聲音'):this.tr('Sound off','關閉聲音'),x+98,y,68,58,'small','sound');
+    this.button('sound',this.soundLabel(),x+98,y,68,58,'small','sound');
     if(avail)this.button('full',this.tr('Fullscreen','全螢幕'),x+178,y,68,58,'small','full');
   }
   title(){
@@ -179,7 +189,7 @@ class Cabinet {
     pixel(c,pad(time,3)+':'+pad(time*100%100),807,47,5,4,time<12?'#ff4937':GOLD);
     if(story)return;
     this.button('pause',this.tr('Pause','暫停'),1245,12,74,59,'small','pause');
-    this.button('sound',this.tr('Toggle sound','切換聲音'),1159,12,70,59,'small','sound');
+    this.button('sound',this.soundLabel(),1159,12,70,59,'small','sound');
     if(g.chain>0&&g.combo>1)pixel(c,'X'+min(5,g.combo),1056,29,5,4,'#ff8a49');
     c.fillStyle='#030306';c.fillRect(0,686,1344,70);
     const compact=this.touch&&window.innerWidth>window.innerHeight;
@@ -207,7 +217,7 @@ class Cabinet {
     const hint=ledge?
       this.touch?this.tr('↑  Climb','↑  攀爬'):this.tr('Hold W / ↑ to climb','按住 W / ↑ 攀爬'):
       g.round===1&&p.x<695&&g.time<10?
-      this.touch?this.tr('Hold DISC to throw  ·  JUMP across','按住飛盤攻擊，跳過裂谷'):this.tr('Hold X to throw   ·   Space / W / ↑ to jump','按住 X 擲出飛盤   ·   空白鍵 / W / ↑ 跳躍'):null;
+      this.touch?this.tr('Hold DISC to throw  ·  JUMP across','按住飛盤攻擊，跳過裂谷'):this.tr('Hold X to throw   ·   Space / Z / K to jump','按住 X 擲出飛盤   ·   空白鍵 / Z / K 跳躍'):null;
     const text=g.toast?.text[this.lang]||(g.banner>0?g.level.name[this.lang]:hint);
     if(text&&(!g.arena||g.toast)){
       font(c,27);const w=clamp(c.measureText(text).width+75,226,936);
@@ -306,7 +316,7 @@ class Cabinet {
       print(c,this.tr('Rescue the High Priest. Break glowing shrines with your sun-disc.','救出大祭司。用太陽飛盤擊碎發光的聖壇以獲取強化。'),672,174,26,IVORY);
       const rows=[
         ['A  D   /   ←  →','Run left or right','左右移動'],
-        ['W  ↑  Z  K  SPACE','Jump · hold for height','跳躍，按住可跳更高'],
+        ['Z  /  K  /  SPACE','Jump · hold for height','跳躍，按住可跳更高'],
         ['X   /   J','Throw · hold to repeat','擲出飛盤，按住連發'],
         ['W   /   ↑','Climb or aim high','攀爬或向上瞄準'],
         ['S   /   ↓','Crouch or aim low','蹲下或向下瞄準'],
@@ -339,9 +349,11 @@ class Cabinet {
       main('resume','RESUME','繼續',336);
       this.button('help',this.tr('HOW TO PLAY','操作說明'),400,442,265,60);
       this.button('quit',this.tr('QUIT RUN','離開遊戲'),683,442,265,60);
-      this.button('lang',this.lang?'EN':'繁中',517,537,110,60,'small');
-      this.button('sound',this.tr('Sound','音效'),638,537,90,60,'small','sound');
-      if(document.fullscreenEnabled)this.button('full',this.tr('Fullscreen','全螢幕'),739,537,90,60,'small','full');
+      const full=document.fullscreenEnabled;
+      const x=672-(110+11+90+(full?11+90:0))/2;
+      this.button('lang',this.lang?'EN':'繁中',x,537,110,60,'small');
+      this.button('sound',this.soundLabel(),x+121,537,90,60,'small','sound');
+      if(full)this.button('full',this.tr('Fullscreen','全螢幕'),x+222,537,90,60,'small','full');
     }else if(s==='quit'){
       top('END THIS RUN?','結束這局遊戲？');
       subtitle('Your high score will be saved.','會保留最高分紀錄。');
@@ -375,19 +387,23 @@ class Cabinet {
     }
     if(this.screen!=='run')return;
     const k={...this.keys,...this.pointer,...this.pad};
-    // Keyboard Up doubles as jump except at a rope. Touch and gamepad have dedicated buttons.
-    k.jump=!!(k.jump||this.keys.up);
-    k.jumpPressed=this.jumpQueued||(this.upQueued&&!this.g.hero.climb&&!this.g.ropeInReach());
+    k.jumpPressed=this.jumpQueued;
     k.attack=!!k.attack||this.fireQueued;
-    this.jumpQueued=false;this.upQueued=false;this.fireQueued=false;
+    this.jumpQueued=false;this.fireQueued=false;
     this.g.step(dt,k);
     if(this.g.state!=='run')this.switchTo(this.g.state);
   }
   syncButtons(){
     const signature=this.screen+this.lang+this.list.map(a=>a.id+a.label).join('|');
     if(signature===this.signature)return;
+    // Updating labels in place preserves native keyboard focus and pointer focus styling.
+    const nodesNow=this.buttons.children;
+    if(this.signature&&nodesNow.length===this.list.length&&this.list.every((a,i)=>nodesNow[i].dataset.action===a.id)){
+      this.signature=signature;
+      this.list.forEach((a,i)=>nodesNow[i].setAttribute('aria-label',a.label));
+      return;
+    }
     this.signature=signature;
-    const active=document.activeElement?.dataset.action;
     const nodes=this.list.map((a,i)=>{
       const el=document.createElement('button');
       el.type='button';el.dataset.action=a.id;el.setAttribute('aria-label',a.label);
@@ -395,12 +411,11 @@ class Cabinet {
       el.addEventListener('click',()=>{if(el.isConnected)this.action(a.id)});
       el.addEventListener('pointerenter',()=>this.hover=a.id);
       el.addEventListener('pointerleave',()=>this.hover=null);
-      el.addEventListener('focus',()=>this.selected=i);
+      el.addEventListener('focus',()=>{this.selected=i;this.hover=null});
       return el;
     });
     if(this.buttons.replaceChildren)this.buttons.replaceChildren(...nodes);
     else {this.buttons.textContent='';this.buttons.append(...nodes)}
-    if(active)nodes.find(el=>el.dataset.action===active)?.focus({preventScroll:true});
     document.body.classList.toggle('playing',this.screen==='run');
     document.body.classList.toggle('touch',this.touch);
   }

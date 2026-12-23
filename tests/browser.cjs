@@ -71,6 +71,18 @@ async function main() {
     })()`));
     const key = (code,key,windowsVirtualKeyCode,down=true) =>
       send('Input.dispatchKeyEvent',{type:down?'keyDown':'keyUp',code,key,windowsVirtualKeyCode});
+    async function press(code,number){
+      await key(code,code,number);
+      await key(code,code,number,false);
+    }
+    const label = name => read(`document.querySelector('[data-action="${name}"]')?.getAttribute('aria-label')`);
+    async function checkSound(){
+      assert.equal(await label('sound'),'Sound off');
+      await tapButton('sound');
+      assert.equal(await label('sound'),'Sound on');
+      await tapButton('sound');
+      assert.equal(await label('sound'),'Sound off');
+    }
     async function capture(name) {
       if (!dir) return;
       const {data} = await send('Page.captureScreenshot',{format:'png'});
@@ -98,10 +110,33 @@ async function main() {
       console.log('Standalone HTML reached Start Game offline in an empty folder');
     }
     await capture('title');
-    await tapButton('mode');
-    await until('Arcade Mode label',()=>read(`document.querySelector('[data-action="mode"]')?.getAttribute('aria-label').includes('Arcade Mode')`));
+    await press('Tab',9);
+    const focused = () => read('document.querySelector("button:focus-visible")?.dataset.action');
+    assert.equal(await focused(),'start');
+    await press('ArrowRight',39);
+    await until('Arcade Mode label',async()=> (await label('mode')).includes('Arcade Mode'));
     await capture('arcade');
-    await tapButton('mode');
+    await press('ArrowDown',40);
+    assert.equal(await focused(),'mode');
+    await press('ArrowLeft',37);
+    await until('Casual label',async()=> (await label('mode')).includes('CASUAL'));
+    await press('ArrowDown',40);
+    assert.equal(await focused(),'help');
+    await press('ArrowRight',39);
+    assert.equal(await focused(),'lang');
+    await press('ArrowRight',39);
+    assert.equal(await focused(),'sound');
+    await press('ArrowLeft',37);
+    assert.equal(await focused(),'lang');
+    assert.match(await label('mode'),/CASUAL/);
+    await wait(200); // The title ignores confirmation during its first 160 ms.
+    await press('Enter',13);
+    await until('keyboard language change',async()=> (await label('lang'))==='EN');
+    assert.equal(await focused(),'lang');
+    await tapButton('lang');
+    assert.equal(await label('lang'),'繁中');
+    assert.ok(!await focused(),'pointer should not leave a keyboard ring');
+    await checkSound();
     for (const type of ['mousePressed','mouseReleased'])
       await send('Input.dispatchMouseEvent',{type,...start,button:'left',clickCount:1});
     await button('skip');
@@ -121,6 +156,7 @@ async function main() {
     await until('running Web Audio context',()=>audio);
     await wait(300);
     await capture('gameplay');
+    await checkSound();
     // Read only the normal simulation's results. All input arrives as key events.
     await read(`(() => {
       const tick=Run.prototype.step, qa=window.__qa={};
@@ -132,19 +168,31 @@ async function main() {
         qa.dx=p.x-qa.start;
         qa.ground=p.ground;
         qa.rise=Math.max(qa.rise||0,qa.floor-p.y);
-        if(this.disc) qa.fired=true;
+        qa.ready=!this.disc && p.wait<=0;
+        if(this.disc?.up) qa.aimed=true;
+        else if(this.disc) qa.fired=true;
         if(!p.ground && p.vy < -500) qa.jumped=true;
         return result;
       };
     })()`);
     for (const binding of [['KeyW','w',87],['ArrowUp','ArrowUp',38]]) {
       await key(...binding);
+      await key('KeyX','x',88);
+      await until(binding[0]+' overhead throw',()=>read('__qa.aimed'));
+      await key('KeyX','x',88,false);
+      await key(...binding,false);
+      await until('disc return',()=>read('__qa.ready'));
+      assert.ok(await read('__qa.ground && !__qa.jumped && __qa.rise===0 && __qa.dx===0'));
+      await read('__qa.aimed=false');
+    }
+    for (const binding of [['KeyZ','z',90],['KeyK','k',75]]) {
+      await key(...binding);
       await until(binding[0]+' jump and landing',()=>read('__qa.jumped && __qa.ground'));
       await key(...binding,false);
       assert.ok(await read('__qa.rise>200'),binding[0]+' should give a full held jump');
       await read('__qa.jumped=false; __qa.rise=0');
     }
-    console.log('W and ArrowUp each completed a full-height jump');
+    console.log('W and ArrowUp aimed from the ground. Z and K completed full-height jumps.');
     await key('KeyD','d',68); await key('KeyX','x',88);
     await until('run and throw',()=>read('__qa.dx>280 && __qa.fired'));
     await key('Space',' ',32);
@@ -155,8 +203,26 @@ async function main() {
     await button('pause');
     await key('Escape','Escape',27); await key('Escape','Escape',27,false);
     await button('resume');
+    await checkSound();
+    // Exercise browsers that omit Fullscreen, even on a desktop test runner.
+    for(const available of [true,false]){
+      await read(`Object.defineProperty(document,'fullscreenEnabled',{value:${available},configurable:true}); true`);
+      await until('pause toolbar layout',()=>read(`!!document.querySelector('[data-action="full"]')===${available}`));
+      const left=await button('lang'),right=await button(available?'full':'sound');
+      const center=await read(`(() => {
+        const box=id=>document.querySelector('[data-action="'+id+'"]').getBoundingClientRect();
+        return (box('lang').left+box('${available?'full':'sound'}').right)/2;
+      })()`);
+      assert.equal(left.y,right.y);
+      assert.ok(Math.abs(center-640)<1,'center the visible pause controls');
+    }
+    await capture('pause-no-fullscreen');
+    await read('delete document.fullscreenEnabled');
+    await until('restore fullscreen support',()=>read(`!!document.querySelector('[data-action="full"]')===!!document.fullscreenEnabled`));
     await tapButton('lang');
     assert.equal(await read('document.documentElement.lang'),'zh-Hant');
+    assert.ok(!await focused());
+    assert.equal(await label('sound'),'關閉聲音');
     await tapButton('help');
     assert.ok(await read(`document.fonts.check('650 24px KalahanTC','繁中')`));
     await capture('help');
