@@ -53,7 +53,7 @@ class Cabinet {
     if(this.g.points>this.best[i]){this.best[i]=this.g.points;this.save(i?'arcade':'casual',this.best[i])}
   }
   clearInput(){
-    this.keys={};this.pointer={};this.jumpQueued=false;this.fireQueued=false;
+    this.keys={};this.pointer={};this.jumpQueued=false;this.upQueued=false;this.fireQueued=false;
     this.pad={};this.held={};
   }
   switchTo(screen){
@@ -163,7 +163,7 @@ class Cabinet {
     if(!reduced)embers(c,this.clock,756,41);
     c.fillStyle=lin(c,484,756,'#07040b00','#08041026','#03010b7a');c.fillRect(0,484,1344,272);
     this.button('start',this.tr('START GAME','開始遊戲'),87,516,470,81,'main');
-    this.button('mode',this.arcade?this.tr('‹  1986 ARCADE  ›','‹  1986 街機  ›'):this.tr('‹  CASUAL  ›','‹  休閒模式  ›'),85,622,247,58);
+    this.button('mode',this.arcade?this.tr('‹  Arcade Mode  ›','‹  街機模式  ›'):this.tr('‹  CASUAL  ›','‹  休閒模式  ›'),85,622,247,58);
     this.button('help',this.tr('HOW TO PLAY','操作說明'),349,622,211,58);
     print(u,'J O L L Y C H U B B Y    S T U D I O     /     0 1',86,720,17,'#f5c798','left',800,474);
     this.toolbar(667);
@@ -203,9 +203,11 @@ class Cabinet {
       bevel(c,335,98,674,57,10,'#100d18e8','#b97139',2);print(c,name,672,116,21,IVORY);
       c.fillStyle='#54141a';c.fillRect(353,133,638,11);c.fillStyle='#f0493d';c.fillRect(353,133,638*g.boss.hp/g.boss.maxHp,11);
     }
-    const p=g.hero,ledge=g.level.ropes?.find(([x,a,b])=>abs(p.x-x)<324&&p.y>a+30&&p.y<=b+25);
-    const hint=ledge?this.tr('↑  Climb','↑  攀爬'):g.round===1&&p.x<695&&g.time<10?
-      this.touch?this.tr('Hold DISC to throw  ·  JUMP across','按住飛盤攻擊，跳過裂谷'):this.tr('Hold X to throw   ·   Space to jump','按住 X 擲出飛盤   ·   空白鍵跳躍'):null;
+    const p=g.hero,ledge=p.climb||g.ropeInReach();
+    const hint=ledge?
+      this.touch?this.tr('↑  Climb','↑  攀爬'):this.tr('Hold W / ↑ to climb','按住 W / ↑ 攀爬'):
+      g.round===1&&p.x<695&&g.time<10?
+      this.touch?this.tr('Hold DISC to throw  ·  JUMP across','按住飛盤攻擊，跳過裂谷'):this.tr('Hold X to throw   ·   Space / W / ↑ to jump','按住 X 擲出飛盤   ·   空白鍵 / W / ↑ 跳躍'):null;
     const text=g.toast?.text[this.lang]||(g.banner>0?g.level.name[this.lang]:hint);
     if(text&&(!g.arena||g.toast)){
       font(c,27);const w=clamp(c.measureText(text).width+75,226,936);
@@ -304,7 +306,7 @@ class Cabinet {
       print(c,this.tr('Rescue the High Priest. Break glowing shrines with your sun-disc.','救出大祭司。用太陽飛盤擊碎發光的聖壇以獲取強化。'),672,174,26,IVORY);
       const rows=[
         ['A  D   /   ←  →','Run left or right','左右移動'],
-        ['Z   /   SPACE','Jump · hold for height','跳躍，按住可跳更高'],
+        ['W  ↑  Z  K  SPACE','Jump · hold for height','跳躍，按住可跳更高'],
         ['X   /   J','Throw · hold to repeat','擲出飛盤，按住連發'],
         ['W   /   ↑','Climb or aim high','攀爬或向上瞄準'],
         ['S   /   ↓','Crouch or aim low','蹲下或向下瞄準'],
@@ -321,7 +323,7 @@ class Cabinet {
         print(c,p[this.lang],772,y,23,GOLD,'left',800,177);
         print(c,p[this.lang+2],969,y,22,IVORY,'left',600,215);
       }
-      print(c,this.arcade?this.tr('1986 Arcade  ·  3 lives. Continues reset score and stop at Round 05.','1986 街機  ·  三條命。續關分數歸零，最後一關無法續關。'):
+      print(c,this.arcade?this.tr('Arcade Mode  ·  3 lives. Continues reset score and stop at Round 05.','街機模式  ·  三條命。續關分數歸零，最後一關無法續關。'):
         this.tr('Casual  ·  6 lives and unlimited continues. Bounce on enemies to stun them.','休閒模式  ·  六條命，可無限續關。踩在敵人頭上能使其暈眩。'),672,562,24,'#ffc285','center',700,1038);
       this.button('back',this.tr('BACK','返回'),488,605,368,68,'main');
       return;
@@ -373,8 +375,11 @@ class Cabinet {
     }
     if(this.screen!=='run')return;
     const k={...this.keys,...this.pointer,...this.pad};
-    k.jumpPressed=this.jumpQueued;k.attack=!!k.attack||this.fireQueued;
-    this.jumpQueued=false;this.fireQueued=false;
+    // Keyboard Up doubles as jump except at a rope. Touch and gamepad have dedicated buttons.
+    k.jump=!!(k.jump||this.keys.up);
+    k.jumpPressed=this.jumpQueued||(this.upQueued&&!this.g.hero.climb&&!this.g.ropeInReach());
+    k.attack=!!k.attack||this.fireQueued;
+    this.jumpQueued=false;this.upQueued=false;this.fireQueued=false;
     this.g.step(dt,k);
     if(this.g.state!=='run')this.switchTo(this.g.state);
   }

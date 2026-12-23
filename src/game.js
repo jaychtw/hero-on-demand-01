@@ -157,13 +157,17 @@ class Run {
       if(!this.powers[1]&&!returning){d.extension=f;d.turn=d.age;break}
     }
   }
+  ropeInReach(){
+    const p=this.hero;
+    return this.level.ropes?.find(([x,a,b])=>abs(p.x-x)<77&&p.y<=b+19&&p.y>=a-20);
+  }
   player(dt,k){
     const p=this.hero,dir=Number(!!k.right)-Number(!!k.left),lastY=p.y;
     p.safe=max(0,p.safe-dt);p.wait-=dt;p.ropeWait-=dt;
     p.buffer=k.jumpPressed ? .14 : p.buffer-dt;
     p.coyote=p.ground ? .101 : p.coyote-dt;
     if(!p.climb&&p.ropeWait<=0&&k.up){
-      const rope=this.level.ropes?.find(([x,a,b])=>abs(p.x-x)<77&&p.y<=b+19&&p.y>=a-20);
+      const rope=this.ropeInReach();
       if(rope){p.climb=rope;p.dir=1;p.vx=p.vy=0;p.ground=false}
     }
     p.low=!!(p.ground&&k.down);

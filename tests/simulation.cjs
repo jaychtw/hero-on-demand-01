@@ -47,7 +47,7 @@ function pilot(run, jumpHeld) {
 }
 
 for (const arcade of [false,true]) {
-  test((arcade ? '1986' : 'Casual') + ' • clear five rounds, climb every rope, defeat both bosses', t => {
+  test((arcade ? 'Arcade Mode' : 'Casual') + ' • clear five rounds, climb every rope, defeat both bosses', t => {
     const {run:r, tick, STEP, ROUNDS, scenes} = cabinet(arcade);
     assert.equal(ROUNDS.length, 5);
     for (let round=1; round<=ROUNDS.length; round++) {

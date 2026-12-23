@@ -19,12 +19,19 @@ function bindControls(app){
     else if(id==='KeyP'||id==='Escape')app.menu('escape');
     else if(app.screen!=='run')app.menu(['left','right','up','down'].includes(name)?name:'ok');
     else if(name){
+      app.held[id]=name;
       app.keys[name]=true;
       if(name==='jump')app.jumpQueued=true;
+      if(name==='up')app.upQueued=true;
       if(name==='attack')app.fireQueued=true;
     }
   });
-  window.addEventListener('keyup',e=>{if(map[e.code])delete app.keys[map[e.code]]});
+  window.addEventListener('keyup',e=>{
+    const name=app.held[e.code];
+    if(!name)return;
+    delete app.held[e.code];
+    if(!Object.values(app.held).includes(name))delete app.keys[name];
+  });
   app.touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
   const pad=el('pad'),stick=el('stick'),pointers=new Map();
   window.addEventListener('pointerdown',e=>{

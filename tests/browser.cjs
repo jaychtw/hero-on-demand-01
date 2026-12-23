@@ -98,6 +98,10 @@ async function main() {
       console.log('Standalone HTML reached Start Game offline in an empty folder');
     }
     await capture('title');
+    await tapButton('mode');
+    await until('Arcade Mode label',()=>read(`document.querySelector('[data-action="mode"]')?.getAttribute('aria-label').includes('Arcade Mode')`));
+    await capture('arcade');
+    await tapButton('mode');
     for (const type of ['mousePressed','mouseReleased'])
       await send('Input.dispatchMouseEvent',{type,...start,button:'left',clickCount:1});
     await button('skip');
@@ -123,13 +127,24 @@ async function main() {
       Run.prototype.step=function(...args){
         const p=this.hero;
         qa.start ??= p.x;
+        qa.floor ??= p.y;
         const result=tick.apply(this,args);
         qa.dx=p.x-qa.start;
+        qa.ground=p.ground;
+        qa.rise=Math.max(qa.rise||0,qa.floor-p.y);
         if(this.disc) qa.fired=true;
         if(!p.ground && p.vy < -500) qa.jumped=true;
         return result;
       };
     })()`);
+    for (const binding of [['KeyW','w',87],['ArrowUp','ArrowUp',38]]) {
+      await key(...binding);
+      await until(binding[0]+' jump and landing',()=>read('__qa.jumped && __qa.ground'));
+      await key(...binding,false);
+      assert.ok(await read('__qa.rise>200'),binding[0]+' should give a full held jump');
+      await read('__qa.jumped=false; __qa.rise=0');
+    }
+    console.log('W and ArrowUp each completed a full-height jump');
     await key('KeyD','d',68); await key('KeyX','x',88);
     await until('run and throw',()=>read('__qa.dx>280 && __qa.fired'));
     await key('Space',' ',32);
