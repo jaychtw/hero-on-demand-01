@@ -1,0 +1,29 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow:hidden;width:100%;height:100%;background:#040305;color:#fff;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;font-family:Arial,sans-serif}
+body{display:grid;place-items:center;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#cabinet{width:min(100%,177.77778vh);width:min(100%,177.77778dvh);position:relative}
+#display{width:100%;aspect-ratio:16/9;position:relative;isolation:isolate}
+canvas,#buttons,#loading{position:absolute;width:100%;height:100%;inset:0;display:block}
+#loading{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffb328;background:#090609;gap:20px;font-size:clamp(16px,3vw,38px);font-style:italic;letter-spacing:.06em}
+progress{accent-color:#f9ad1e;height:10px;width:35%}
+button{touch-action:none;cursor:pointer;color:inherit;font:inherit;padding:0;position:absolute;display:grid;place-items:center;border:none;background:none}
+button:focus-visible{outline:3px dashed #fff;outline-offset:2px}
+#pad{display:none;position:absolute;pointer-events:none;inset:0;--size:clamp(116px,min(27vw,45vh),206px)}
+.playing.touch #pad{display:block}
+#stick,#pad>button{position:absolute;pointer-events:auto}
+#stick{bottom:4%;left:2%;width:var(--size);height:var(--size);border-radius:50%;background:#100f22aa;box-shadow:inset 0 0 0 2px #edcd9480}
+#pad button{width:38%;height:34%;color:#fff4cd;font-weight:900;font-size:calc(var(--size)*.145);line-height:1;text-shadow:0 2px #23191b}
+#pad button[data-key=left]{top:33%;left:0}
+#pad button[data-key=right]{top:33%;right:0}
+#pad button[data-key=up]{top:2%;left:31%}
+#pad button[data-key=down]{bottom:2%;left:31%}
+#pad>button{background:#141828cd;right:3%;bottom:22%;width:calc(var(--size)*.58);height:calc(var(--size)*.58);font-size:calc(var(--size)*.114);border-radius:50%;border:3px solid #ffdf93;box-shadow:inset 0 0 0 4px #2e191e99,0 2px 0 #38190d}
+#pad #jump{right:calc(4% + var(--size)*.58);bottom:6%}
+#pad #attack{background:#992c18cc}
+#pad button.pressed,#pad #attack.pressed{background:#f0b033ed;color:#1c0d06;border-radius:50%;text-shadow:none}
+.sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+@media(orientation:portrait){
+  .playing.touch #pad{position:relative;height:min(55vw,34vh);margin-top:3vh;--size:min(43vw,30vh)}
+  #pad>button{right:4%;bottom:38%}
+  #pad #jump{right:31%;bottom:12%}
+}
