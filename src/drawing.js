@@ -157,7 +157,7 @@ function world(c,img,g,lang,still=false){
     const col=g.powers[4]?'#d392ff':'#8deaff';
     glow(c,p.x,p.y-96,149,col+'90');oval(c,p.x,p.y-96,93+sin(t*14)*4,117,null,col+'cf',3);
   }
-  paintK(c,img,still?'watch':p.pose,p.x,p.y,g.disc?.dir||p.dir);
+  if(still!=='arrive')paintK(c,img,still?'watch':p.pose,p.x,p.y,g.disc?.dir||p.dir);
   const d=g.disc;
   if(d){
     c.beginPath();c.moveTo(d.ax,d.ay);c.lineTo(d.x,d.y);

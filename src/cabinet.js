@@ -117,6 +117,7 @@ class Cabinet {
     if(s==='run')return;
     if(key==='ok'){
       if(this.age<.16)return;
+      if(s==='gate'&&this.age<1.38&&!reduced){this.age=1.38;return}
       this.action(this.list[this.selected]?.id);return;
     }
     if(s==='title'&&(key==='left'||key==='right')){this.action('mode');return}
@@ -181,7 +182,7 @@ class Cabinet {
     this.button('sound',this.tr('Toggle sound','切換聲音'),1159,12,70,59,'small','sound');
     if(g.chain>0&&g.combo>1)pixel(c,'X'+min(5,g.combo),1056,29,5,4,'#ff8a49');
     c.fillStyle='#030306';c.fillRect(0,686,1344,70);
-    for(let i=0;i<min(g.lives,3);i++)c.drawImage(this.img.cast,116,0,396,394,22+i*61,692,65,64);
+    for(let i=0;i<min(g.lives,3);i++)c.drawImage(this.img.cast,135,0,458,463,22+i*61,692,65,64);
     if(g.lives>3)pixel(c,'X'+g.lives,241,711,4,3);
     for(let i=0;i<5;i++){
       const x=487+i*76,got=g.powers[i];
@@ -200,7 +201,7 @@ class Cabinet {
     const hint=ledge?this.tr('↑  Climb','↑  攀爬'):g.round===1&&p.x<695&&g.time<10?
       this.touch?this.tr('Hold DISC to throw  ·  JUMP across','按住飛盤攻擊，跳過裂谷'):this.tr('Hold X to throw   ·   Space to jump','按住 X 擲出飛盤   ·   空白鍵跳躍'):null;
     const text=g.toast?.text[this.lang]||(g.banner>0?g.level.name[this.lang]:hint);
-    if(text&&!g.arena||g.toast&&g.arena){
+    if(text&&(!g.arena||g.toast)){
       font(c,27);const w=clamp(c.measureText(text).width+75,226,936);
       const y=g.arena?170:111;
       bevel(c,672-w/2,y,w,56,16,'#100e17e8','#dc9a4e',2);
@@ -212,6 +213,24 @@ class Cabinet {
     const end=s==='ending',gate=s==='gate';
     if(end)b.drawImage(this.img.end,0,0,1344,756);
     else if(gate){
+      // Let the brass mechanism turn and the traveler step through the arch.
+      if(!reduced && this.age<1.38 && this.line===0){
+        const a=this.age,u=clamp((a-.51)/.76,0,1);
+        world(b,this.img,g,this.lang,'arrive');this.hud(g,true);
+        b.save();b.translate(232,393);b.rotate(PI*clamp(a/.55,0,1));
+        b.beginPath();b.arc(0,0,46,0,PI*2);b.clip();b.drawImage(this.img.land,396,303,120,120,-46,-46,92,92);b.restore();
+        if(a>.24){
+          b.save();b.globalAlpha=clamp((a-.24)*4.1,0,1)*(1-u);
+          glow(b,89,438,180,'#fbd98aff');bevel(b,46,353,88,185,19,'#fff7c8');b.restore();
+        }
+        if(a>.47){
+          b.save();b.globalAlpha=min(1,(a-.47)*5);
+          paintK(b,this.img,u===1?'idle':'run'+(1+Math.floor(6*u)%4),91+u*165,566,1,.52+u*.13);
+          b.restore();
+        }
+        this.button('skip',this.tr('SKIP  »','略過  »'),1164,18,150,55,'small');
+        return;
+      }
       world(b,this.img,g,this.lang,true);
       this.hud(g,true);curtain(c,.43);
     }else{
@@ -244,14 +263,14 @@ class Cabinet {
     }
     const [who,en,zh]=SCRIPT[s][this.line],txt=this.tr(en,zh),right=who!=='k';
     this.speak(SPEAKERS[who][this.lang]+' — '+txt);
-    const off=reduced?0:88*(1-clamp(this.age/.28,0,1))**2;
+    const off=reduced?0:88*(1-clamp((this.age-(gate?1.38:0))/.28,0,1))**2;
     if(!end){
-      c.save();c.globalAlpha=right?.72:1;
-      c.drawImage(this.img.cast,0,0,764,1024,44-off,104,482,655);
-      if(!gate)glow(c,432-off,338,56,'#5aeeffab');
+      c.save();c.globalAlpha=right ? .72 : 1;
+      c.drawImage(this.img.cast,0,0,764,1024,-off,gate?98:66,484,650);
+      if(!gate)glow(c,193-off,517,54,'#5aeeffaf');
       if(gate){
         c.globalAlpha=right?1:.71;
-        c.drawImage(this.img.cast,778,0,758,1024,815+off,102,486,657);
+        c.drawImage(this.img.cast,778,0,758,1024,852+off,72,492,677);
       }
       c.restore();
     }

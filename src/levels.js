@@ -43,8 +43,8 @@ const ROUNDS = [
 const FOE_STATS = { // collision width, height, life, score
   scuttler:[92,68,1,150],roller:[90,92,1,200],magma:[118,110,1,250],
   drake:[131,87,1,600],raider:[88,172,1,250],viper:[85,116,1,350],
-  giant:[170,285,7,2500],beast:[158,183,3,650],wraith:[108,178,Infinity,0],
-  warlock:[134,222,13,5000]
+  giant:[170,285,10,2500],beast:[158,183,3,650],wraith:[108,178,Infinity,0],
+  warlock:[134,222,18,5000]
 };
 const POWERS=[
  ['Tether Star','星之長索','Longer reach','延長射程'],['Solar Crown','太陽王冠','Pierce enemies','貫穿敵人'],

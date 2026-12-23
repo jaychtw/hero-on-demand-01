@@ -45,6 +45,7 @@ class Run {
       home:x,t:0,cd:type==='magma'?1.1:1.6,vx:0,vy:0,stun:0,hot:0,act:0,...props};
     if(e.tier)e.y-=e.tier*145;
     if(type==='drake')e.y-=225;
+    if(type==='viper')e.hidden=true;
     if(type==='warlock'||type==='giant'){
       this.boss=e;if(this.arcade)e.hp=e.maxHp+=3;
     }
@@ -134,7 +135,6 @@ class Run {
     const x=d.ax=p.x+wx*d.dir*SCALE, y=d.ay=p.y+wy*SCALE;
     d.r=12+f*(this.powers[0]?71:57);
     if(d.up){
-      const a=(.5+f*1.15)*PI;
       d.x=x+d.dir*(d.sky?0:sin(f*PI*.93)*d.reach*.68);
       d.y=y-(d.sky?325*f:(1-cos(PI*f))*148);
     }else{
@@ -160,8 +160,8 @@ class Run {
   player(dt,k){
     const p=this.hero,dir=Number(!!k.right)-Number(!!k.left),lastY=p.y;
     p.safe=max(0,p.safe-dt);p.wait-=dt;p.ropeWait-=dt;
-    p.buffer=k.jumpPressed?.14:p.buffer-dt;
-    p.coyote=p.ground?.101:p.coyote-dt;
+    p.buffer=k.jumpPressed ? .14 : p.buffer-dt;
+    p.coyote=p.ground ? .101 : p.coyote-dt;
     if(!p.climb&&p.ropeWait<=0&&k.up){
       const rope=this.level.ropes?.find(([x,a,b])=>abs(p.x-x)<77&&p.y<=b+19&&p.y>=a-20);
       if(rope){p.climb=rope;p.dir=1;p.vx=p.vy=0;p.ground=false}
@@ -186,6 +186,10 @@ class Run {
       if(dir&&!this.disc)p.dir=dir;
       p.x=clamp(p.x+p.vx*dt,this.arena?this.end-1065:54,this.end+65);
       p.walk+=abs(p.vx)*dt;
+      // Keep boots on the approach ledge until the player catches the rope.
+      for(const [x,top,bottom] of this.level.ropes||[]){
+        if(p.y>top+15&&p.y<=bottom+1&&p.x>=x&&p.x<=x+77){p.x=x;p.vx=0}
+      }
       if(!k.jump&&p.vy< -560)p.vy+=dt*1850;
       p.vy+=dt*G;p.y+=dt*p.vy;
       const was=p.ground;p.ground=false;
@@ -193,7 +197,7 @@ class Run {
         if(p.x>=a-12&&p.x<=b+12&&lastY<=h+.01&&p.y>=h&&p.vy>=0){
           if(!was&&p.vy>390){fx('land');this.burst(p.x,h,'#eda55c',7,117)}
           p.ground=true;p.y=h;p.vy=0;
-          if(p.x>a+65&&p.x<b-72){
+          if(!this.arena&&p.x>a+65&&p.x<b-72){
             const x=clamp(p.x,a+80,b-105);
             if(x>this.respawnAt.x+65)this.respawnAt={x,y:h};
           }
@@ -203,7 +207,7 @@ class Run {
     }
     if(k.attack&&!this.disc&&p.wait<=0)this.throwDisc(k);
     const d=this.disc;
-    p.pose=d?(d.up?'up':d.low?'low':!p.ground?'air':'throw'):p.climb?'climb'+(1+(Math.floor(p.y/45)&1)):
+    p.pose=d&&(!d.turned||d.age<d.turn+.045)?(d.up?'up':d.low?'low':!p.ground?'air':'throw'):p.climb?'climb'+(1+(Math.floor(p.y/45)&1)):
       !p.ground?p.vy<0?'jump':'fall':p.low?'crouch':abs(p.vx)>25?'run'+(1+(Math.floor(p.walk/41)%4)):'idle';
     this.stepDisc(dt);
     if(p.y>this.viewY+671)this.die(true);
@@ -250,7 +254,6 @@ class Run {
         if(e.x<l+41||e.x>r-41)e.dir*=-1;
         break;
       case 'viper':
-        if(e.t===dt)e.hidden=true;
         if(e.hidden){
           if(dist<515&&e.cd>0)e.cd=min(e.cd,.59);
           if(dist<515&&e.cd<=0){e.hidden=false;e.dir=s;e.act=.9;e.cd=2.15;fx('warning')}
