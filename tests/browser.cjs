@@ -72,13 +72,6 @@ async function main() {
     const key = (code,key,windowsVirtualKeyCode,down=true) =>
       send('Input.dispatchKeyEvent',{type:down?'keyDown':'keyUp',code,key,windowsVirtualKeyCode});
     async function capture(name) {
-      if (process.env.PREVIEW_FRAMES) {
-        const {width,height}=await read('({width:innerWidth,height:innerHeight})');
-        const preview=await send('Page.captureScreenshot',{format:'jpeg',quality:78,clip:{x:0,y:0,width,height,scale:Math.min(1,864/width)}});
-        console.log('::group::Visual check '+name);
-        for (const part of preview.data.match(/.{1,4096}/g)) console.log('FRAME_'+name+' '+part);
-        console.log('::endgroup::');
-      }
       if (!dir) return;
       const {data} = await send('Page.captureScreenshot',{format:'png'});
       fs.writeFileSync(join(dir,name+'.png'),Buffer.from(data,'base64'));

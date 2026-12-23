@@ -1,7 +1,7 @@
 name: Game checks
 on:
   push:
-    branches: [main, build/desert-rescue]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -24,7 +24,6 @@ jobs:
         run: node tests/browser.cjs
         env:
           CAPTURE_DIR: captures
-          PREVIEW_FRAMES: ${{ github.ref_name == 'build/desert-rescue' && 'yes' || '' }}
       - name: Test portable HTML in Chrome
         run: node tests/browser.cjs
         env:

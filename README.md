@@ -32,7 +32,7 @@ Casual starts with six lives and unlimited continues. The 1986 rules give three 
 This is an unbundled static game with a fixed 120 Hz simulation, two Canvas 2D layers, native buttons, original Web Audio music and sound effects. English and Traditional Chinese are built in. The licensed Noto Sans TC subset is embedded in CSS for offline use. See `assets/NotoSansTC-OFL.txt`. Run `bash tools/font.sh` with FontTools and Brotli installed to update the glyph set after changing Chinese dialogue. The scripts load in the order listed in `index.html`.
 
 - Run `node --test tests/simulation.cjs` to play through both campaigns with simulated controls and verify specific game mechanics.
-- Run `node tests/browser.cjs` with Node 22+ and Chrome installed. Set `CAPTURE_DIR=captures` to keep review frames.
-- Run `node tools/build.cjs` for the self-contained offline edition at `dist/Hero-on-Demand-01.html`.
+- Run `node tests/browser.cjs` with Node 22+ and Chrome installed. Set `CAPTURE_DIR=captures` to keep review frames. Chrome tests cover keyboard, Web Audio, pause, language switching and two simultaneous touches.
+- Run `node tools/build.cjs` for the self-contained offline edition at `dist/Hero-on-Demand-01.html`. Then use `PORTABLE=yes node tests/browser.cjs` to exercise that build.
 
 The design brief is archived in `docs`. New comic artwork was generated for this production using the supplied mockups as visual direction. The sun-disc, shrine symbols, effects, motion, musical score and HUD are rendered or synthesized at runtime. No code, sprites or audio from a commercial arcade game are included.
